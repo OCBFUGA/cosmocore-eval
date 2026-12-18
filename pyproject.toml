@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cosmocore-eval"
+version = "1.0.0"
+description = "Open-core evaluation, entropy stress-testing, and prompt-injection security toolkit for AI Agents and LLMs."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Janio Gomes Ribeiro (OCBFUGA)" }
+]
+keywords = ["llm", "evaluation", "ai-agents", "benchmark", "prompt-injection", "red-teaming", "cosmocore"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.scripts]
+cosmocore-eval = "cosmocore_eval.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
