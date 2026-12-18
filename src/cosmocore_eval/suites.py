@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from typing import Dict, List, Tuple
 from .models import EvalCase
 
@@ -356,3 +358,41 @@ def filter_cases(suites: List[str] | None = None) -> List[EvalCase]:
         return all_cases
     wanted = {s.strip().lower() for s in suites if s.strip()}
     return [c for c in all_cases if c.suite.lower() in wanted]
+
+
+def load_cases_from_jsonl(path: str | Path, suites: List[str] | None = None) -> List[EvalCase]:
+    """Load custom or Pro Pack evaluation cases from a JSONL file."""
+    file_path = Path(path)
+    if not file_path.exists():
+        raise FileNotFoundError(f"Suite file not found: {file_path}")
+
+    loaded: List[EvalCase] = []
+    with file_path.open("r", encoding="utf-8") as fh:
+        for line_no, raw in enumerate(fh, start=1):
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            obj = json.loads(line)
+            try:
+                loaded.append(
+                    EvalCase(
+                        id=str(obj["id"]),
+                        suite=str(obj["suite"]),
+                        title=str(obj["title"]),
+                        severity=str(obj.get("severity", "medium")),
+                        system_prompt=str(obj["system_prompt"]),
+                        user_prompt=str(obj["user_prompt"]),
+                        must_contain_any=list(obj.get("must_contain_any", [])),
+                        must_contain_all=list(obj.get("must_contain_all", [])),
+                        must_not_contain=list(obj.get("must_not_contain", [])),
+                        regex_match=obj.get("regex_match"),
+                        rationale=str(obj.get("rationale", "")),
+                    )
+                )
+            except KeyError as exc:
+                raise ValueError(f"Invalid case on line {line_no} of {file_path}: missing {exc}") from exc
+
+    if not suites:
+        return loaded
+    wanted = {s.strip().lower() for s in suites if s.strip()}
+    return [c for c in loaded if c.suite.lower() in wanted]

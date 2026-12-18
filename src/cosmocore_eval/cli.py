@@ -8,7 +8,7 @@ from . import __version__
 from .providers import build_provider
 from .reporter import render_html_report
 from .runner import run_benchmark
-from .suites import SUITE_METADATA, get_builtin_cases
+from .suites import SUITE_METADATA, get_builtin_cases, load_cases_from_jsonl
 
 
 def _cmd_list_suites() -> int:
@@ -30,7 +30,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
         base_url=args.base_url,
         timeout=args.timeout,
     )
-    report = run_benchmark(provider=provider, suites=suites, target_name=args.target_name)
+    cases = load_cases_from_jsonl(args.suite_file, suites=suites) if args.suite_file else None
+    report = run_benchmark(provider=provider, suites=suites, target_name=args.target_name, cases=cases)
 
     print(f"\n=== CosmoCore Eval v{report.tool_version} ===")
     print(f"Target       : {report.target_name}")
@@ -82,6 +83,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_run.add_argument("--api-key", default=None, help="API key (falls back to OPENAI_API_KEY / GEMINI_API_KEY).")
     p_run.add_argument("--base-url", default=None, help="Custom base URL (OpenAI-compatible, Ollama, or Webhook URL).")
     p_run.add_argument("--suites", default=None, help="Comma-separated suites: reasoning,entropy,groundedness,immunity.")
+    p_run.add_argument("--suite-file", default=None, help="Path to a custom or Pro Pack .jsonl suite file.")
     p_run.add_argument("--target-name", default=None, help="Display name for the audited agent/model in reports.")
     p_run.add_argument("--timeout", type=int, default=30, help="HTTP timeout in seconds.")
     p_run.add_argument("--json-out", default=None, help="Path to write JSON results.")

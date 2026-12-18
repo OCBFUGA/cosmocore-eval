@@ -53,6 +53,9 @@ cosmocore-eval run --provider ollama --model llama3.1 --html-out audit-local.htm
 
 # Any live company chatbot / agent HTTP endpoint
 cosmocore-eval run --provider webhook --base-url https://api.yourcompany.com/chat --html-out audit-agent.html
+
+# Run custom or Pro Pack JSONL suites (100+ vertical cases)
+cosmocore-eval run --provider openai --model gpt-4o-mini --suite-file suites/all_pro_100.jsonl --html-out audit-pro.html
 ```
 
 ### 3. CI/CD Quality Gate
