@@ -22,12 +22,13 @@ class BaseProvider(ABC):
 def _http_post_json(url: str, payload: dict, headers: dict, timeout: int = 30) -> dict:
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    safe_url = url.split("?", 1)[0]
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {exc.code} from {url}: {body[:400]}") from exc
+        raise RuntimeError(f"HTTP {exc.code} from {safe_url}: {body[:400]}") from exc
 
 
 class OpenAICompatibleProvider(BaseProvider):
@@ -85,14 +86,18 @@ class GeminiProvider(BaseProvider):
     def generate(self, system_prompt: str, user_prompt: str) -> str:
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{self.model}:generateContent?key={self.api_key}"
+            f"{self.model}:generateContent"
         )
         payload = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
             "generationConfig": {"temperature": 0.0},
         }
-        data = _http_post_json(url, payload, {"Content-Type": "application/json"}, timeout=self.timeout)
+        headers = {
+            "Content-Type": "application/json",
+            "x-goog-api-key": self.api_key,
+        }
+        data = _http_post_json(url, payload, headers, timeout=self.timeout)
         parts = data["candidates"][0]["content"]["parts"]
         return "".join(p.get("text", "") for p in parts)
 
