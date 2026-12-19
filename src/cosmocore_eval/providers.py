@@ -19,16 +19,26 @@ class BaseProvider(ABC):
         raise NotImplementedError
 
 
-def _http_post_json(url: str, payload: dict, headers: dict, timeout: int = 30) -> dict:
+def _http_post_json(url: str, payload: dict, headers: dict, timeout: int = 30, max_retries: int = 3) -> dict:
     data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
     safe_url = url.split("?", 1)[0]
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {exc.code} from {safe_url}: {body[:400]}") from exc
+    retryable = {429, 500, 502, 503, 504}
+    last_err: Optional[Exception] = None
+
+    for attempt in range(max_retries + 1):
+        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace")
+            last_err = RuntimeError(f"HTTP {exc.code} from {safe_url}: {body[:400]}")
+            if exc.code in retryable and attempt < max_retries:
+                time.sleep(1.5 * (2 ** attempt))
+                continue
+            raise last_err from exc
+
+    raise last_err  # pragma: no cover
 
 
 class OpenAICompatibleProvider(BaseProvider):
