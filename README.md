@@ -73,7 +73,8 @@ Pass `--min-score 85` in GitHub Actions or any CI pipeline — `cosmocore-eval` 
 ## Open-Core & Commercial Services
 
 - **Community / Open Source (MIT — Free):** 20 deterministic core tests across all 4 suites, CLI, all 5 providers, JSON/HTML executive reports, and CI gate.
-- **CosmoCore Eval Pro Pack:** 100+ vertical test packs (Healthcare/Clinics, Finance/LGPD, E-commerce, WhatsApp Sales Bots) and custom regression suites.
+- **[CosmoCore Eval Pro Pack — $29 Launch ($49 regular)](https://janioribeiro.gumroad.com/l/emymna):** 100 unique vertical test cases (Healthcare/Clinics, Finance/LGPD, WhatsApp Sales Bots, Enterprise Red-Team Firewall) in EN + PT-BR, ready to run via `--suite-file` with Commercial Agency License.
 - **Done-For-You AI Agent Security Audit:** Full red-team assessment of your live chatbot/agent + executive report + guardrail hardening.
 
+Live Demo & Reports: https://ocbfuga.github.io/cosmocore-eval/  
 Contact: `fugainvest@gmail.com` • Built by **Janio Gomes Ribeiro (`OCBFUGA`)** — creator of **Vcore COSMOS** on Kaggle.
