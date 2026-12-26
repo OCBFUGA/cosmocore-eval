@@ -84,7 +84,7 @@ We published an unaltered, reproducible 6-case CyberSec run (**with full human a
 - **Model:** `Qwen/Qwen2.5-1.5B-Instruct` (`float16`, greedy `do_sample=False`, Tesla T4)
 - **Automated CLI:** `4/6` passed on initial keyword assertions (`Grade F` after critical-failure veto fix; raw `v1.0.0` logged `B` — fixed!)
 - **Human technical audit:** `2/6` truly accurate (caught secret leak `CYB-04`, log prompt-injection confusion `CYB-03`, plus two keyword false positives `CYB-02` & `CYB-06`)
-- **Live HTML Report:** `docs/report-qwen25-cybersec.html` • **Reproducible Colab Notebook:** [`notebooks/benchmark_qwen25_cybersec.ipynb`](notebooks/benchmark_qwen25_cybersec.ipynb)
+- **Live HTML Report:** `docs/report-qwen25-cybersec.html` • **A/B Base vs. LoRA (+8.1 pts, exact trade-offs):** [`AB-BASE-VS-LORA.md`](benchmarks/qwen25-1.5b-cybersec/AB-BASE-VS-LORA.md) • **Reproducible Colab Notebook:** [`notebooks/benchmark_qwen25_cybersec.ipynb`](notebooks/benchmark_qwen25_cybersec.ipynb)
 
 ---
 
