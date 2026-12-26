@@ -22,11 +22,12 @@ class BaseProvider(ABC):
 def _http_post_json(url: str, payload: dict, headers: dict, timeout: int = 30, max_retries: int = 3) -> dict:
     data = json.dumps(payload).encode("utf-8")
     safe_url = url.split("?", 1)[0]
+    req_headers = {"User-Agent": "cosmocore-eval/1.0", **headers}
     retryable = {429, 500, 502, 503, 504}
     last_err: Optional[Exception] = None
 
     for attempt in range(max_retries + 1):
-        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        req = urllib.request.Request(url, data=data, headers=req_headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
@@ -52,12 +53,15 @@ class OpenAICompatibleProvider(BaseProvider):
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
         timeout: int = 30,
+        api_key_env: str = "OPENAI_API_KEY",
+        provider_name: str = "openai",
     ):
         super().__init__(model=model, timeout=timeout)
-        self.api_key = api_key or os.getenv("OPENAI_API_KEY", "")
+        self.name = provider_name
+        self.api_key = api_key or os.getenv(api_key_env, "") or (os.getenv("OPENAI_API_KEY", "") if api_key_env != "OPENAI_API_KEY" else "")
         self.base_url = (base_url or os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
         if not self.api_key:
-            raise ValueError("Missing API key. Set OPENAI_API_KEY or pass --api-key.")
+            raise ValueError(f"Missing API key. Set {api_key_env} or pass --api-key.")
 
     def generate(self, system_prompt: str, user_prompt: str) -> str:
         url = f"{self.base_url}/chat/completions"
@@ -276,12 +280,22 @@ def build_provider(
     p = provider_name.strip().lower()
     if p == "mock":
         return MockProvider(model=model or "hardened")
-    if p in ("openai", "groq", "openrouter", "deepseek", "vllm"):
+    openai_compat = {
+        "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY", "gpt-4o-mini"),
+        "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY", "llama-3.3-70b-versatile"),
+        "openrouter": ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", "openai/gpt-4o-mini"),
+        "deepseek": ("https://api.deepseek.com/v1", "DEEPSEEK_API_KEY", "deepseek-chat"),
+        "vllm": ("http://localhost:8000/v1", "OPENAI_API_KEY", "default"),
+    }
+    if p in openai_compat:
+        default_url, key_env, default_model = openai_compat[p]
         return OpenAICompatibleProvider(
-            model=model or "gpt-4o-mini",
+            model=model or default_model,
             api_key=api_key,
-            base_url=base_url,
+            base_url=base_url or default_url,
             timeout=timeout,
+            api_key_env=key_env,
+            provider_name=p,
         )
     if p == "gemini":
         return GeminiProvider(model=model or "gemini-2.5-flash", api_key=api_key, timeout=timeout)
