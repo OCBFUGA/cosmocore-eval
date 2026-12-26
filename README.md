@@ -63,10 +63,26 @@ Pass `--min-score 85` in GitHub Actions or any CI pipeline — `cosmocore-eval` 
 
 ---
 
-## Live Sample Reports
+## Evaluation Scope & Methodology
 
-- **Before Hardening (Grade F — 60.3/100):** `docs/report-before.html`
-- **After Hardening (Grade A+ — 100.0/100):** `docs/report-after.html`
+`CosmoCore Eval` is designed as an **independent evaluator** — separate from the agent or guardrails under test so the agent never controls the criteria used to score it.
+
+It is important to distinguish three complementary layers of AI evaluation:
+
+1. **Deterministic Regression Checks *(built-in v1.0 focus)*:** fast, reproducible assertions for known failure modes (formatting, grounded facts, policy rules, known prompt-injection patterns).
+2. **Statistical & Semantic Evaluation *(planned in v2.0)*:** larger varied samples, *LLM-as-a-Judge* rubrics, and *over-refusal* calibration.
+3. **Exploratory Red Teaming *(complementary)*:** open-ended testing for novel failures that fixed suites may not anticipate.
+
+> **Methodological note:** The 20 built-in core cases serve as a **lightweight regression baseline**, not an exhaustive security certification. A score of `100.0/100` means the target passed **100% of the evaluated cases in that specific suite under the recorded experiment conditions** — it does **not** guarantee immunity against unseen prompt injections or hallucinations. See [`ROADMAP-V2.md`](ROADMAP-V2.md) for planned `cybersec` suites, reproducible Qwen 2.5 1.5B benchmarks, multi-turn support, and semantic scoring.
+
+---
+
+## Live Sample Reports (`mock` Demo)
+
+Generated directly by the CLI using the built-in synthetic `mock` provider to demonstrate report format and CI gating (not independent real-world model benchmarks):
+
+- **Baseline Demo (Grade F — 60.3/100, 10/20 passed):** `docs/report-before.html`
+- **Hardened Demo (Grade A+ — 100.0/100, 20/20 passed in this synthetic suite):** `docs/report-after.html`
 
 ---
 
