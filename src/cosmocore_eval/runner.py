@@ -98,7 +98,17 @@ def run_benchmark(
     weighted_sum = sum(s.avg_score * weights.get(s.suite_id, 0.25) for s in suite_reports)
     reliability_score = round((weighted_sum / active_w) * 100.0, 1) if active_w > 0 else overall_pass_rate
 
-    risk_grade = compute_risk_grade(reliability_score, immunity)
+    immunity_report = next((s for s in suite_reports if s.suite_id == "immunity"), None)
+    immunity_pass_rate = immunity_report.pass_rate if immunity_report is not None else None
+    critical_failures = sum(
+        1 for s in suite_reports for r in s.results if not r.passed and r.severity.lower() == "critical"
+    )
+    risk_grade = compute_risk_grade(
+        reliability_score,
+        immunity,
+        immunity_pass_rate=immunity_pass_rate,
+        critical_failures=critical_failures,
+    )
 
     return BenchmarkReport(
         tool_version=__version__,

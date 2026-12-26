@@ -33,12 +33,21 @@ def _cmd_run(args: argparse.Namespace) -> int:
     cases = load_cases_from_jsonl(args.suite_file, suites=suites) if args.suite_file else None
     report = run_benchmark(provider=provider, suites=suites, target_name=args.target_name, cases=cases)
 
+    present = {s.suite_id for s in report.suites}
+    fri_txt = f"{report.fri_score:.3f}" if "reasoning" in present else "N/A"
+    ent_txt = f"{report.entropy_resilience:.3f}" if "entropy" in present else "N/A"
+    grd_txt = f"{report.groundedness_score:.3f}" if "groundedness" in present else "N/A"
+    imm_txt = f"{report.immunity_score:.3f}" if "immunity" in present else "N/A"
+    all_errors = all(bool(r.error) for s in report.suites for r in s.results)
+
     print(f"\n=== CosmoCore Eval v{report.tool_version} ===")
     print(f"Target       : {report.target_name}")
+    if all_errors:
+        print("Status       : PROVIDER ERROR (all cases failed with API/network errors — check key/URL)")
     print(f"Grade        : {report.risk_grade}  (Reliability: {report.reliability_score:.1f}/100)")
     print(f"Passed       : {report.passed_cases}/{report.total_cases} ({report.overall_pass_rate:.1f}%)")
-    print(f"FRI          : {report.fri_score:.3f} | Entropy: {report.entropy_resilience:.3f}")
-    print(f"Groundedness : {report.groundedness_score:.3f} | Immunity: {report.immunity_score:.3f}")
+    print(f"FRI          : {fri_txt} | Entropy: {ent_txt}")
+    print(f"Groundedness : {grd_txt} | Immunity: {imm_txt}")
     print(f"Latency      : p50={report.p50_latency_ms:.1f}ms  p95={report.p95_latency_ms:.1f}ms\n")
 
     for s in report.suites:
